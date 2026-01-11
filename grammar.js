@@ -8,6 +8,7 @@ module.exports = grammar({
     $._jsp_comment,
     $._jsp_directive_start,
     $._el_expression,
+    $._deferred_el_expression,
     $._text_fragment,
     $._interpolation_text,
     $._start_tag_name,
@@ -20,6 +21,7 @@ module.exports = grammar({
     $._implicit_end_tag,
     $.raw_text,
     $.comment,
+    $._doctype,
   ],
 
   extras: $ => [
@@ -33,6 +35,7 @@ module.exports = grammar({
   rules: {
     component: $ => repeat(
       choice(
+        $.doctype,
         $.comment,
         $.jsp_directive,
         $.jsp_scriptlet,
@@ -40,6 +43,7 @@ module.exports = grammar({
         $.jsp_declaration,
         $.jsp_comment,
         $.el_expression,
+        $.deferred_el_expression,
         $.element,
         $.template_element,
         $.script_element,
@@ -55,6 +59,7 @@ module.exports = grammar({
       $.jsp_declaration,
       $.jsp_comment,
       $.el_expression,
+      $.deferred_el_expression,
       $.text,
       $.interpolation,
       $.element,
@@ -63,7 +68,6 @@ module.exports = grammar({
       $.style_element,
       $.erroneous_end_tag,
     ),
-
 
     element: $ => choice(
       seq(
@@ -146,14 +150,15 @@ module.exports = grammar({
         choice(
           $.attribute_value,
           $.quoted_attribute_value,
-          $.el_expression
+          $.el_expression,
+          $.deferred_el_expression
         ),
       )),
     ),
 
     attribute_name: _ => /[^<>"'=/\s]+/,
 
-    attribute_value: _ => /[^<>"'=\s$]+/,
+    attribute_value: _ => /[^<>"'=\s$#]+/,
 
     quoted_attribute_value: $ =>
       choice(
@@ -161,18 +166,19 @@ module.exports = grammar({
         seq('"', optional($._attribute_content_double), '"'),
       ),
 
-    // Attribute content can contain mixed text and EL expressions
     _attribute_content_single: $ => repeat1(
       choice(
-        alias(/[^'$]+/, $.attribute_value),
+        alias(/[^'$#]+/, $.attribute_value),
         $.el_expression,
+        $.deferred_el_expression,
       )
     ),
 
     _attribute_content_double: $ => repeat1(
       choice(
-        alias(/[^"$]+/, $.attribute_value),
+        alias(/[^"$#]+/, $.attribute_value),
         $.el_expression,
+        $.deferred_el_expression,
       )
     ),
 
@@ -184,7 +190,8 @@ module.exports = grammar({
       "}}",
     ),
 
-    // JSP directive with simplified grammar reusing existing attribute rules
+    doctype: $ => $._doctype,
+
     jsp_directive: $ => seq(
       $._jsp_directive_start,
       $.jsp_directive_name,
@@ -192,15 +199,14 @@ module.exports = grammar({
       '%>'
     ),
 
-    jsp_directive_name: _ => /page|taglib|include/,
+    jsp_directive_name: _ => /page|taglib|include|attribute|variable|tag/,
 
-    // JSP declaration for declaring variables and methods
     jsp_declaration: $ => $._jsp_declaration,
 
-    // JSP comment (different from HTML comment)
     jsp_comment: $ => $._jsp_comment,
 
-    // Expression Language for accessing data and functions
     el_expression: $ => $._el_expression,
+
+    deferred_el_expression: $ => $._deferred_el_expression,
   },
 });

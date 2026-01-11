@@ -1,553 +1,388 @@
 ================================================================================
-Interpolations - Text (https://vuejs.org/v2/guide/syntax.html#Text)
+JSP Directives - Page
 ================================================================================
 
-<template>
-
-<span>Message: {{ msg }}</span>
-<span v-once>This will never change: {{ msg }}</span>
-
-</template>
+<%@ page language="java" contentType="text/html" %>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))))
+
+================================================================================
+JSP Directives - Taglib
+================================================================================
+
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))))
+
+================================================================================
+JSP Directives - Include
+================================================================================
+
+<%@ include file="/WEB-INF/header.jsp" %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))))
+
+================================================================================
+JSP Directives - Attribute (tag files)
+================================================================================
+
+<%@ attribute name="items" required="true" type="java.util.List" %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))))
+
+================================================================================
+JSP Directives - Variable (tag files)
+================================================================================
+
+<%@ variable name-given="item" scope="NESTED" %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))))
+
+================================================================================
+JSP Directives - Tag (tag files)
+================================================================================
+
+<%@ tag body-content="scriptless" %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))))
+
+================================================================================
+JSP Scriptlet
+================================================================================
+
+<% int x = 5; %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_scriptlet))
+
+================================================================================
+JSP Expression
+================================================================================
+
+<%= user.getName() %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_expression))
+
+================================================================================
+JSP Declaration
+================================================================================
+
+<%! private int counter = 0; %>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_declaration))
+
+================================================================================
+JSP Comment
+================================================================================
+
+<%-- This is a JSP comment --%>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_comment))
+
+================================================================================
+EL Expression - Immediate
+================================================================================
+
+<div>${user.name}</div>
+
+--------------------------------------------------------------------------------
+
+(component
+  (element
     (start_tag
       (tag_name))
-    (text)
-    (element
-      (start_tag
-        (tag_name))
-      (text)
-      (interpolation
-        (raw_text))
-      (end_tag
-        (tag_name)))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)))
-      (text)
-      (interpolation
-        (raw_text))
-      (end_tag
-        (tag_name)))
+    (el_expression)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+EL Expression - Deferred
+================================================================================
+
+<div>#{user.name}</div>
+
+--------------------------------------------------------------------------------
+
+(component
+  (element
+    (start_tag
+      (tag_name))
+    (deferred_el_expression)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+EL Expression in Attribute
+================================================================================
+
+<div class="${cssClass}">content</div>
+
+--------------------------------------------------------------------------------
+
+(component
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (el_expression))))
     (text)
     (end_tag
       (tag_name))))
 
 ================================================================================
-Interpolations - Raw HTML (https://vuejs.org/v2/guide/syntax.html#Raw-HTML)
+Deferred EL Expression in Attribute
 ================================================================================
 
-<template>
-
-<p>Using mustaches: {{ rawHtml }}</p>
-<p>Using v-html directive: <span v-html="rawHtml"></span></p>
-
-</template>
+<h:inputText value="#{bean.property}"/>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
-    (start_tag
-      (tag_name))
-    (text)
-    (element
-      (start_tag
-        (tag_name))
-      (text)
-      (interpolation
-        (raw_text))
-      (end_tag
-        (tag_name)))
-    (text)
-    (element
-      (start_tag
-        (tag_name))
-      (text)
-      (element
-        (start_tag
-          (tag_name)
-          (directive_attribute
-            (directive_name)
-            (quoted_attribute_value
-              (attribute_value))))
-        (end_tag
-          (tag_name)))
-      (end_tag
-        (tag_name)))
-    (text)
-    (end_tag
-      (tag_name))))
+  (element
+    (self_closing_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (deferred_el_expression))))))
 
 ================================================================================
-Interpolations - Attributes (https://vuejs.org/v2/guide/syntax.html#Attributes)
+DOCTYPE Declaration
 ================================================================================
 
-<template>
-
-<div v-bind:id="dynamicId"></div>
-<button v-bind:disabled="isButtonDisabled">Button</button>
-
-</template>
+<!DOCTYPE html>
+<html></html>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
+  (doctype)
+  (element
     (start_tag
       (tag_name))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (end_tag
-        (tag_name)))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
     (end_tag
       (tag_name))))
 
 ================================================================================
-Interpolations - Using JavaScript Expressions (https://vuejs.org/v2/guide/syntax.html#Using-JavaScript-Expressions)
+DOCTYPE with Public ID
 ================================================================================
 
-<template>
-
-{{ number + 1 }}
-
-{{ ok ? 'YES' : 'NO' }}
-
-{{ message.split('').reverse().join('') }}
-
-<div v-bind:id="'list-' + id"></div>
-
-<!-- this is a statement, not an expression: -->
-{{ var a = 1 }}
-
-<!-- flow control won't work either, use ternary expressions -->
-{{ if (ok) { return message } }}
-
-</template>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html></html>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
+  (doctype)
+  (element
     (start_tag
       (tag_name))
-    (text)
-    (interpolation
-      (raw_text))
-    (text)
-    (interpolation
-      (raw_text))
-    (text)
-    (interpolation
-      (raw_text))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (end_tag
-        (tag_name)))
-    (text)
-    (comment)
-    (text)
-    (interpolation
-      (raw_text))
-    (text)
-    (comment)
-    (text)
-    (interpolation
-      (raw_text))
-    (text)
     (end_tag
       (tag_name))))
 
 ================================================================================
-Directives - Directives (https://vuejs.org/v2/guide/syntax.html#Directives)
+HTML Comment
 ================================================================================
 
-<template>
-
-<p v-if="seen">Now you see me</p>
-
-</template>
+<!-- This is an HTML comment -->
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
-    (start_tag
-      (tag_name))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (end_tag
-      (tag_name))))
+  (comment))
 
 ================================================================================
-Directives - Arguments (https://vuejs.org/v2/guide/syntax.html#Arguments)
+Self-closing Tag
 ================================================================================
 
-<template>
-
-<a v-bind:href="url"> ... </a>
-<a v-on:click="doSomething"> ... </a>
-
-</template>
+<br/>
+<input type="text"/>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
-    (start_tag
-      (tag_name))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (end_tag
-      (tag_name))))
+  (element
+    (self_closing_tag
+      (tag_name)))
+  (element
+    (self_closing_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))))
 
 ================================================================================
-Directives - Dynamic Arguments (https://vuejs.org/v2/guide/syntax.html#Dynamic-Arguments)
+Void Elements
 ================================================================================
 
-<template>
-
-<!--
-Note that there are some constraints to the argument expression, as explained
-in the "Dynamic Argument Expression Constraints" section below.
--->
-<a v-bind:[attributeName]="url"> ... </a>
-<a v-on:[eventName]="doSomething"> ... </a>
-
-<!-- This will trigger a compiler warning. -->
-<a v-bind:['foo' + bar]="value"> ... </a>
-
-</template>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
+  (element
     (start_tag
-      (tag_name))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_dynamic_argument
-            (directive_dynamic_argument_value))
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_dynamic_argument
-            (directive_dynamic_argument_value))
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_dynamic_argument
-            (ERROR
-              (UNEXPECTED 'f')
-              (UNEXPECTED '+')))
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (end_tag
-      (tag_name))))
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))))
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))))
 
 ================================================================================
-Directives - Modifiers (https://vuejs.org/v2/guide/syntax.html#Modifiers)
+Script Element
 ================================================================================
 
-<template>
-
-<form v-on:submit.prevent="onSubmit"> ... </form>
-
-</template>
+<script>
+var x = 1;
+</script>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
+  (script_element
     (start_tag
       (tag_name))
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (directive_modifiers
-            (directive_modifier))
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
+    (raw_text)
     (end_tag
       (tag_name))))
 
 ================================================================================
-Shorthands - v-bind Shorthand (https://vuejs.org/v2/guide/syntax.html#v-bind-Shorthand)
+Style Element
 ================================================================================
 
-<template>
-
-<!-- full syntax -->
-<a v-bind:href="url"> ... </a>
-
-<!-- shorthand -->
-<a :href="url"> ... </a>
-
-<!-- shorthand with dynamic argument (2.6.0+) -->
-<a :[key]="url"> ... </a>
-
-</template>
+<style>
+.class { color: red; }
+</style>
 
 --------------------------------------------------------------------------------
 
 (component
-  (template_element
+  (style_element
     (start_tag
       (tag_name))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_dynamic_argument
-            (directive_dynamic_argument_value))
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
+    (raw_text)
     (end_tag
       (tag_name))))
 
 ================================================================================
-Shorthands - v-on Shorthand (https://vuejs.org/v2/guide/syntax.html#v-on-Shorthand)
+Mixed JSP and HTML
 ================================================================================
 
-<template>
-
-<!-- full syntax -->
-<a v-on:click="doSomething"> ... </a>
-
-<!-- shorthand -->
-<a @click="doSomething"> ... </a>
-
-<!-- shorthand with dynamic argument (2.6.0+) -->
-<a @[event]="doSomething"> ... </a>
-
-</template>
-
---------------------------------------------------------------------------------
-
-(component
-  (template_element
-    (start_tag
-      (tag_name))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_argument)
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (comment)
-    (text)
-    (element
-      (start_tag
-        (tag_name)
-        (directive_attribute
-          (directive_name)
-          (directive_dynamic_argument
-            (directive_dynamic_argument_value))
-          (quoted_attribute_value
-            (attribute_value))))
-      (text)
-      (end_tag
-        (tag_name)))
-    (text)
-    (end_tag
-      (tag_name))))
-
-
-================================================================================
-JSP
-================================================================================
-
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
-    pageEncoding="ISO-8859-1"%>
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<%@ page language="java" %>
+<!DOCTYPE html>
 <html>
-
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
-  <title>JSP - Hello World Tutorial - Programmer Gate</title>
-</head>
-
 <body>
-  <%= "Hello World!" %>
-
-  <% 
-  
-  int a = 10;
-  int b = c(a);
-  
-  %>
+  <h1>${title}</h1>
+  <% for(int i=0; i<5; i++) { %>
+    <p>Item <%= i %></p>
+  <% } %>
 </body>
-
 </html>
 
 --------------------------------------------------------------------------------
 
 (component
-  (jsp)
-  (doc_type
-    (text))
+  (jsp_directive
+    (jsp_directive_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value))))
+  (doctype)
   (element
     (start_tag
       (tag_name))
@@ -558,36 +393,75 @@ JSP
       (text)
       (element
         (start_tag
-          (tag_name)
-          (attribute
-            (attribute_name)
-            (quoted_attribute_value
-              (attribute_value)))
-          (attribute
-            (attribute_name)
-            (quoted_attribute_value
-              (attribute_value))))
-        (text))
+          (tag_name))
+        (el_expression)
+        (end_tag
+          (tag_name)))
+      (text)
+      (jsp_scriptlet)
+      (text)
       (element
         (start_tag
           (tag_name))
         (text)
+        (jsp_expression)
         (end_tag
           (tag_name)))
       (text)
+      (jsp_scriptlet)
+      (text)
       (end_tag
         (tag_name)))
+    (text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+JSTL Tags
+================================================================================
+
+<c:if test="${condition}">
+  <p>Condition is true</p>
+</c:if>
+
+--------------------------------------------------------------------------------
+
+(component
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (el_expression))))
     (text)
     (element
       (start_tag
         (tag_name))
       (text)
-      (jsp)
-      (text)
-      (jsp)
-      (text)
       (end_tag
         (tag_name)))
+    (text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+Nested EL in Attribute
+================================================================================
+
+<div class="item ${active ? 'active' : ''}">text</div>
+
+--------------------------------------------------------------------------------
+
+(component
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)
+          (el_expression))))
     (text)
     (end_tag
       (tag_name))))

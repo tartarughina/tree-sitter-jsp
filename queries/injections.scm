@@ -10,17 +10,20 @@
 ((jsp_declaration) @injection.content
  (#set! injection.language "java"))
 
-; Expression Language (EL) injection
-; EL is a simple expression language, we'll inject as Java for basic syntax highlighting
-; Individual editors can override this with EL-specific parsers if available
+; Expression Language (EL) injection - immediate evaluation ${...}
 ((el_expression) @injection.content
+ (#set! injection.language "java")
+ (#set! injection.include-children))
+
+; Deferred Expression Language injection - deferred evaluation #{...}
+((deferred_el_expression) @injection.content
  (#set! injection.language "java")
  (#set! injection.include-children))
 
 (style_element
     (raw_text) @injection.content
-    (#set! injection.language "html"))
+    (#set! injection.language "css"))
 
 (script_element
     (raw_text) @injection.content
-    (#set! injection.language "js"))
+    (#set! injection.language "javascript"))
