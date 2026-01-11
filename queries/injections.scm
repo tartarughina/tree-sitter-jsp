@@ -12,12 +12,12 @@
 
 ; Expression Language (EL) injection - immediate evaluation ${...}
 ((el_expression) @injection.content
- (#set! injection.language "java")
+ (#set! injection.language "el")
  (#set! injection.include-children))
 
 ; Deferred Expression Language injection - deferred evaluation #{...}
 ((deferred_el_expression) @injection.content
- (#set! injection.language "java")
+ (#set! injection.language "el")
  (#set! injection.include-children))
 
 (style_element

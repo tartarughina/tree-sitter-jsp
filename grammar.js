@@ -86,13 +86,13 @@ module.exports = grammar({
 
     script_element: $ => seq(
       alias($.script_start_tag, $.start_tag),
-      optional($.raw_text),
+      repeat(choice($.raw_text, $.el_expression, $.deferred_el_expression)),
       $.end_tag,
     ),
 
     style_element: $ => seq(
       alias($.style_start_tag, $.start_tag),
-      optional($.raw_text),
+      repeat(choice($.raw_text, $.el_expression, $.deferred_el_expression)),
       $.end_tag,
     ),
 

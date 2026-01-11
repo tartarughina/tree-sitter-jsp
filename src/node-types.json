@@ -300,6 +300,14 @@
       "required": true,
       "types": [
         {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
+          "type": "el_expression",
+          "named": true
+        },
+        {
           "type": "end_tag",
           "named": true
         },
@@ -360,6 +368,14 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
+          "type": "el_expression",
+          "named": true
+        },
         {
           "type": "end_tag",
           "named": true
