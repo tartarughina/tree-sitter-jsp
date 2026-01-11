@@ -16,6 +16,10 @@
           "named": true
         },
         {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
           "type": "el_expression",
           "named": true
         },
@@ -37,6 +41,14 @@
       "types": [
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
+          "type": "doctype",
           "named": true
         },
         {
@@ -83,6 +95,16 @@
     }
   },
   {
+    "type": "deferred_el_expression",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "doctype",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "el_expression",
     "named": true,
     "fields": {}
@@ -97,6 +119,10 @@
       "types": [
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "deferred_el_expression",
           "named": true
         },
         {
@@ -214,11 +240,13 @@
   {
     "type": "jsp_comment",
     "named": true,
+    "extra": true,
     "fields": {}
   },
   {
     "type": "jsp_declaration",
     "named": true,
+    "extra": true,
     "fields": {}
   },
   {
@@ -253,6 +281,10 @@
           "named": true
         },
         {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
           "type": "el_expression",
           "named": true
         }
@@ -267,6 +299,14 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
+          "type": "el_expression",
+          "named": true
+        },
         {
           "type": "end_tag",
           "named": true
@@ -329,6 +369,14 @@
       "required": true,
       "types": [
         {
+          "type": "deferred_el_expression",
+          "named": true
+        },
+        {
+          "type": "el_expression",
+          "named": true
+        },
+        {
           "type": "end_tag",
           "named": true
         },
@@ -353,6 +401,10 @@
       "types": [
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "deferred_el_expression",
           "named": true
         },
         {

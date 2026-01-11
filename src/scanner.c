@@ -15,6 +15,7 @@ enum TokenType {
   JSP_COMMENT,
   JSP_DIRECTIVE_START,
   EL_EXPRESSION,
+  DEFERRED_EL_EXPRESSION,
   TEXT_FRAGMENT,
   INTERPOLATION_TEXT,
   START_TAG_NAME,
@@ -26,7 +27,8 @@ enum TokenType {
   SELF_CLOSING_TAG_DELIMITER,
   IMPLICIT_END_TAG,
   RAW_TEXT,
-  COMMENT
+  COMMENT,
+  DOCTYPE
 };
 
 // Tag struct is now defined in tag_a.h
@@ -236,8 +238,7 @@ static bool scan_jsp_comment(TSLexer *lexer) {
   return false;
 }
 
-static bool scan_el_expression(TSLexer *lexer) {
-  // We've already seen ${, now scan until }
+static bool scan_el_expression_content(TSLexer *lexer, enum TokenType token_type) {
   int brace_count = 1;
   while (lexer->lookahead && brace_count > 0) {
     if (lexer->lookahead == '{') {
@@ -249,11 +250,19 @@ static bool scan_el_expression(TSLexer *lexer) {
   }
 
   if (brace_count == 0) {
-    lexer->result_symbol = EL_EXPRESSION;
+    lexer->result_symbol = token_type;
     lexer->mark_end(lexer);
     return true;
   }
   return false;
+}
+
+static bool scan_el_expression(TSLexer *lexer) {
+  return scan_el_expression_content(lexer, EL_EXPRESSION);
+}
+
+static bool scan_deferred_el_expression(TSLexer *lexer) {
+  return scan_el_expression_content(lexer, DEFERRED_EL_EXPRESSION);
 }
 
 static bool scan_jsp_construct(TSLexer *lexer) {
@@ -305,11 +314,29 @@ static bool scan_comment(TSLexer *lexer) {
   return false;
 }
 
+static bool scan_doctype(TSLexer *lexer) {
+  const char *doctype = "DOCTYPE";
+  for (int i = 0; doctype[i]; i++) {
+    if (towupper(lexer->lookahead) != doctype[i])
+      return false;
+    lexer->advance(lexer, false);
+  }
+  while (lexer->lookahead && lexer->lookahead != '>') {
+    lexer->advance(lexer, false);
+  }
+  if (lexer->lookahead == '>') {
+    lexer->advance(lexer, false);
+    lexer->result_symbol = DOCTYPE;
+    lexer->mark_end(lexer);
+    return true;
+  }
+  return false;
+}
+
 static bool scan_raw_text(Scanner *scanner, TSLexer *lexer) {
   if (scanner->tags.size == 0)
     return false;
 
-  // Check if we're inside a script or style tag
   Tag *current_tag = &scanner->tags.contents[scanner->tags.size - 1];
   if (current_tag->type != SCRIPT && current_tag->type != STYLE)
     return false;
@@ -320,7 +347,28 @@ static bool scan_raw_text(Scanner *scanner, TSLexer *lexer) {
       current_tag->type == SCRIPT ? "</SCRIPT" : "</STYLE";
 
   unsigned delimiter_index = 0;
+  bool has_content = false;
+
   while (lexer->lookahead) {
+    // Check for EL expression start - stop before it
+    if (lexer->lookahead == '$' || lexer->lookahead == '#') {
+      char el_char = lexer->lookahead;
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == '{') {
+        // Found EL expression, return what we have so far
+        if (has_content) {
+          lexer->result_symbol = RAW_TEXT;
+          return true;
+        }
+        return false;
+      }
+      // Not an EL expression, continue
+      has_content = true;
+      lexer->mark_end(lexer);
+      delimiter_index = 0;
+      continue;
+    }
+
     if (towupper(lexer->lookahead) == end_delimiter[delimiter_index]) {
       delimiter_index++;
       if (delimiter_index == strlen(end_delimiter))
@@ -329,12 +377,16 @@ static bool scan_raw_text(Scanner *scanner, TSLexer *lexer) {
     } else {
       delimiter_index = 0;
       lexer->advance(lexer, false);
+      has_content = true;
       lexer->mark_end(lexer);
     }
   }
 
-  lexer->result_symbol = RAW_TEXT;
-  return true;
+  if (has_content) {
+    lexer->result_symbol = RAW_TEXT;
+    return true;
+  }
+  return false;
 }
 
 static bool scan_implicit_end_tag(Scanner *scanner, TSLexer *lexer) {
@@ -456,7 +508,6 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
     lexer->advance(lexer, true);
   }
 
-  // Check if we're inside a script or style tag - if so, prioritize raw_text
   bool inside_script_or_style = false;
   if (scanner->tags.size > 0) {
     Tag *current_tag = &scanner->tags.contents[scanner->tags.size - 1];
@@ -464,10 +515,14 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
         (current_tag->type == SCRIPT || current_tag->type == STYLE);
   }
 
-  // If we're inside script or style tags and raw_text is valid, scan for
-  // raw_text
-  if (inside_script_or_style && valid_symbols[RAW_TEXT]) {
-    return scan_raw_text(scanner, lexer);
+  // Inside script/style: check for EL first, then raw_text
+  if (inside_script_or_style) {
+    if ((lexer->lookahead == '$' && valid_symbols[EL_EXPRESSION]) ||
+        (lexer->lookahead == '#' && valid_symbols[DEFERRED_EL_EXPRESSION])) {
+      // Let the switch handle EL expressions
+    } else if (valid_symbols[RAW_TEXT]) {
+      return scan_raw_text(scanner, lexer);
+    }
   }
 
   // Original raw_text condition for other contexts
@@ -475,7 +530,7 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
       !valid_symbols[END_TAG_NAME] && !valid_symbols[JSP_DIRECTIVE_START] &&
       !valid_symbols[JSP_SCRIPTLET] && !valid_symbols[JSP_EXPRESSION] &&
       !valid_symbols[JSP_DECLARATION] && !valid_symbols[JSP_COMMENT] &&
-      !valid_symbols[EL_EXPRESSION]) {
+      !valid_symbols[EL_EXPRESSION] && !valid_symbols[DEFERRED_EL_EXPRESSION]) {
     return scan_raw_text(scanner, lexer);
   }
 
@@ -486,6 +541,9 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
 
     if (lexer->lookahead == '!') {
       lexer->advance(lexer, false);
+      if (valid_symbols[DOCTYPE] && towupper(lexer->lookahead) == 'D') {
+        return scan_doctype(lexer);
+      }
       return scan_comment(lexer);
     }
 
@@ -500,16 +558,21 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
     break;
 
   case '$':
-    // Skip EL expression checking if we're inside script or style tags
-    if (valid_symbols[EL_EXPRESSION] && !inside_script_or_style) {
-      TSLexer saved_lexer = *lexer;
+    if (valid_symbols[EL_EXPRESSION]) {
       lexer->advance(lexer, false);
       if (lexer->lookahead == '{') {
         lexer->advance(lexer, false);
         return scan_el_expression(lexer);
-      } else {
-        // Not an EL expression, restore position
-        *lexer = saved_lexer;
+      }
+    }
+    break;
+
+  case '#':
+    if (valid_symbols[DEFERRED_EL_EXPRESSION]) {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == '{') {
+        lexer->advance(lexer, false);
+        return scan_deferred_el_expression(lexer);
       }
     }
     break;
@@ -562,7 +625,6 @@ bool tree_sitter_jsp_external_scanner_scan(void *payload, TSLexer *lexer,
                                            const bool *valid_symbols) {
   Scanner *scanner = (Scanner *)payload;
 
-  // Check if we're inside a script or style tag
   bool inside_script_or_style = false;
   if (scanner->tags.size > 0) {
     Tag *current_tag = &scanner->tags.contents[scanner->tags.size - 1];
@@ -573,8 +635,12 @@ bool tree_sitter_jsp_external_scanner_scan(void *payload, TSLexer *lexer,
   bool is_error_recovery =
       valid_symbols[START_TAG_NAME] && valid_symbols[RAW_TEXT];
   if (!is_error_recovery) {
-    // Check for EL expressions first, before text fragment scanning
     if (lexer->lookahead == '$' && valid_symbols[EL_EXPRESSION] &&
+        !inside_script_or_style) {
+      return scanner_scan(scanner, lexer, valid_symbols);
+    }
+
+    if (lexer->lookahead == '#' && valid_symbols[DEFERRED_EL_EXPRESSION] &&
         !inside_script_or_style) {
       return scanner_scan(scanner, lexer, valid_symbols);
     }
@@ -589,24 +655,19 @@ bool tree_sitter_jsp_external_scanner_scan(void *payload, TSLexer *lexer,
         } else if (lexer->lookahead == '<') {
           lexer->mark_end(lexer);
           break;
-        } else if (lexer->lookahead == '$' && !inside_script_or_style) {
-          // Only check for EL expressions if we're NOT inside script or style
-          // tags AND if EL_EXPRESSION is a valid symbol
-          if (valid_symbols[EL_EXPRESSION]) {
-            lexer->mark_end(
-                lexer); // Mark end BEFORE checking for EL expression
-            lexer->advance(lexer, false);
-            if (lexer->lookahead == '{') {
-              // This is an EL expression, break to return the text fragment
-              break;
-            } else {
-              // This is just a $ character, continue scanning
-              // Note: lexer is already advanced, so continue from current
-              // position
-            }
-          } else {
-            // EL_EXPRESSION is not valid, treat $ as regular text
-            lexer->advance(lexer, false);
+        } else if (lexer->lookahead == '$' && !inside_script_or_style &&
+                   valid_symbols[EL_EXPRESSION]) {
+          lexer->mark_end(lexer);
+          lexer->advance(lexer, false);
+          if (lexer->lookahead == '{') {
+            break;
+          }
+        } else if (lexer->lookahead == '#' && !inside_script_or_style &&
+                   valid_symbols[DEFERRED_EL_EXPRESSION]) {
+          lexer->mark_end(lexer);
+          lexer->advance(lexer, false);
+          if (lexer->lookahead == '{') {
+            break;
           }
         } else if (lexer->lookahead == '{') {
           lexer->mark_end(lexer);

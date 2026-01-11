@@ -2,7 +2,8 @@
 (jsp_directive) @property
 (jsp_directive_name) @keyword
 
-; Other JSP elements get the color from the injected language
+; DOCTYPE
+(doctype) @tag
 
 ; Comments
 (comment) @comment
@@ -17,6 +18,10 @@
 
 (attribute_value) @string
 (quoted_attribute_value) @string
+
+; EL Expressions
+(el_expression) @embedded
+(deferred_el_expression) @embedded
 
 ; Operators and punctuation
 [

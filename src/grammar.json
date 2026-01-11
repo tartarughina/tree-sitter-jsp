@@ -9,6 +9,10 @@
         "members": [
           {
             "type": "SYMBOL",
+            "name": "doctype"
+          },
+          {
+            "type": "SYMBOL",
             "name": "comment"
           },
           {
@@ -34,6 +38,10 @@
           {
             "type": "SYMBOL",
             "name": "el_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "deferred_el_expression"
           },
           {
             "type": "SYMBOL",
@@ -84,6 +92,10 @@
         {
           "type": "SYMBOL",
           "name": "el_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "deferred_el_expression"
         },
         {
           "type": "SYMBOL",
@@ -191,16 +203,24 @@
           "value": "start_tag"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "raw_text"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "raw_text"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "el_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "deferred_el_expression"
+              }
+            ]
+          }
         },
         {
           "type": "SYMBOL",
@@ -221,16 +241,24 @@
           "value": "start_tag"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "raw_text"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "raw_text"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "el_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "deferred_el_expression"
+              }
+            ]
+          }
         },
         {
           "type": "SYMBOL",
@@ -453,6 +481,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "el_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "deferred_el_expression"
                     }
                   ]
                 }
@@ -471,7 +503,7 @@
     },
     "attribute_value": {
       "type": "PATTERN",
-      "value": "[^<>\"'=\\s$]+"
+      "value": "[^<>\"'=\\s$#]+"
     },
     "quoted_attribute_value": {
       "type": "CHOICE",
@@ -537,7 +569,7 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[^'$]+"
+              "value": "[^'$#]+"
             },
             "named": true,
             "value": "attribute_value"
@@ -545,6 +577,10 @@
           {
             "type": "SYMBOL",
             "name": "el_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "deferred_el_expression"
           }
         ]
       }
@@ -558,7 +594,7 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[^\"$]+"
+              "value": "[^\"$#]+"
             },
             "named": true,
             "value": "attribute_value"
@@ -566,6 +602,10 @@
           {
             "type": "SYMBOL",
             "name": "el_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "deferred_el_expression"
           }
         ]
       }
@@ -613,6 +653,10 @@
         }
       ]
     },
+    "doctype": {
+      "type": "SYMBOL",
+      "name": "_doctype"
+    },
     "jsp_directive": {
       "type": "SEQ",
       "members": [
@@ -639,7 +683,7 @@
     },
     "jsp_directive_name": {
       "type": "PATTERN",
-      "value": "page|taglib|include"
+      "value": "page|taglib|include|attribute|variable|tag"
     },
     "jsp_declaration": {
       "type": "SYMBOL",
@@ -652,6 +696,10 @@
     "el_expression": {
       "type": "SYMBOL",
       "name": "_el_expression"
+    },
+    "deferred_el_expression": {
+      "type": "SYMBOL",
+      "name": "_deferred_el_expression"
     }
   },
   "extras": [
@@ -705,6 +753,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_deferred_el_expression"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_text_fragment"
     },
     {
@@ -750,6 +802,10 @@
     {
       "type": "SYMBOL",
       "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_doctype"
     }
   ],
   "inline": [],
