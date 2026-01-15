@@ -427,9 +427,9 @@ JSTL Tags
 --------------------------------------------------------------------------------
 
 (component
-  (element
-    (start_tag
-      (tag_name)
+  (jsp_element
+    (jsp_start_tag
+      (jsp_tag_name)
       (attribute
         (attribute_name)
         (quoted_attribute_value
@@ -442,8 +442,8 @@ JSTL Tags
       (end_tag
         (tag_name)))
     (text)
-    (end_tag
-      (tag_name))))
+    (jsp_end_tag
+      (jsp_tag_name))))
 
 ================================================================================
 Nested EL in Attribute
@@ -465,3 +465,136 @@ Nested EL in Attribute
     (text)
     (end_tag
       (tag_name))))
+
+================================================================================
+JSP Self-closing Tag
+================================================================================
+
+<c:out value="${name}"/>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_element
+    (jsp_self_closing_tag
+      (jsp_tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (el_expression))))))
+
+================================================================================
+JSP forEach Tag
+================================================================================
+
+<c:forEach items="${items}" var="item">
+  <li>${item}</li>
+</c:forEach>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_element
+    (jsp_start_tag
+      (jsp_tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (el_expression)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (text)
+    (element
+      (start_tag
+        (tag_name))
+      (el_expression)
+      (end_tag
+        (tag_name)))
+    (text)
+    (jsp_end_tag
+      (jsp_tag_name))))
+
+================================================================================
+Mixed HTML and JSP Tags
+================================================================================
+
+<div>
+  <c:if test="${show}">
+    <span>visible</span>
+  </c:if>
+</div>
+
+--------------------------------------------------------------------------------
+
+(component
+  (element
+    (start_tag
+      (tag_name))
+    (text)
+    (jsp_element
+      (jsp_start_tag
+        (jsp_tag_name)
+        (attribute
+          (attribute_name)
+          (quoted_attribute_value
+            (el_expression))))
+      (text)
+      (element
+        (start_tag
+          (tag_name))
+        (text)
+        (end_tag
+          (tag_name)))
+      (text)
+      (jsp_end_tag
+        (jsp_tag_name)))
+    (text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+JSP Constructs Between JSP Tags
+================================================================================
+
+<c:forEach items="${list}" var="item">
+  <%-- Loop iteration --%>
+  <%! private int count = 0; %>
+  <% count++; %>
+  <p>Item <%= count %>: ${item}</p>
+</c:forEach>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_element
+    (jsp_start_tag
+      (jsp_tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (el_expression)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (text)
+    (jsp_comment)
+    (text)
+    (jsp_declaration)
+    (text)
+    (jsp_scriptlet)
+    (text)
+    (element
+      (start_tag
+        (tag_name))
+      (text)
+      (jsp_expression)
+      (text)
+      (el_expression)
+      (end_tag
+        (tag_name)))
+    (text)
+    (jsp_end_tag
+      (jsp_tag_name))))

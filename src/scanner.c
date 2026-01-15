@@ -24,6 +24,9 @@ enum TokenType {
   STYLE_START_TAG_NAME,
   END_TAG_NAME,
   ERRONEOUS_END_TAG_NAME,
+  JSP_START_TAG_NAME,
+  JSP_END_TAG_NAME,
+  ERRONEOUS_JSP_END_TAG_NAME,
   SELF_CLOSING_TAG_DELIMITER,
   IMPLICIT_END_TAG,
   RAW_TEXT,
@@ -156,15 +159,20 @@ static void scanner_deserialize(Scanner *scanner, const char *buffer,
 }
 
 // Scanning helper functions
-static void scan_tag_name(TSLexer *lexer, char *buffer, size_t buffer_size) {
+static bool scan_tag_name(TSLexer *lexer, char *buffer, size_t buffer_size, bool *has_colon) {
   size_t i = 0;
+  *has_colon = false;
   while (i < buffer_size - 1 &&
          (iswalnum(lexer->lookahead) || lexer->lookahead == '-' ||
           lexer->lookahead == ':')) {
+    if (lexer->lookahead == ':') {
+      *has_colon = true;
+    }
     buffer[i++] = towupper(lexer->lookahead);
     lexer->advance(lexer, false);
   }
   buffer[i] = '\0';
+  return i > 0;
 }
 
 static bool scan_jsp_directive_start(TSLexer *lexer) {
@@ -407,8 +415,8 @@ static bool scan_implicit_end_tag(Scanner *scanner, TSLexer *lexer) {
   }
 
   char tag_name[256];
-  scan_tag_name(lexer, tag_name, sizeof(tag_name));
-  if (tag_name[0] == '\0')
+  bool has_colon;
+  if (!scan_tag_name(lexer, tag_name, sizeof(tag_name), &has_colon))
     return false;
 
   Tag next_tag = create_tag_from_name(tag_name);
@@ -443,14 +451,22 @@ static bool scan_implicit_end_tag(Scanner *scanner, TSLexer *lexer) {
   return false;
 }
 
-static bool scan_start_tag_name(Scanner *scanner, TSLexer *lexer) {
+static bool scan_start_tag_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   char tag_name[256];
-  scan_tag_name(lexer, tag_name, sizeof(tag_name));
-  if (tag_name[0] == '\0')
+  bool has_colon;
+  if (!scan_tag_name(lexer, tag_name, sizeof(tag_name), &has_colon))
     return false;
 
   Tag tag = create_tag_from_name(tag_name);
   array_push(&scanner->tags, tag);
+
+  if (has_colon) {
+    if (valid_symbols[JSP_START_TAG_NAME]) {
+      lexer->result_symbol = JSP_START_TAG_NAME;
+      return true;
+    }
+    return false;
+  }
 
   switch (tag.type) {
   case TEMPLATE:
@@ -469,20 +485,22 @@ static bool scan_start_tag_name(Scanner *scanner, TSLexer *lexer) {
   return true;
 }
 
-static bool scan_end_tag_name(Scanner *scanner, TSLexer *lexer) {
+static bool scan_end_tag_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   char tag_name[256];
-  scan_tag_name(lexer, tag_name, sizeof(tag_name));
-  if (tag_name[0] == '\0')
+  bool has_colon;
+  if (!scan_tag_name(lexer, tag_name, sizeof(tag_name), &has_colon))
     return false;
 
   Tag tag = create_tag_from_name(tag_name);
-  if (scanner->tags.size > 0 &&
-      tag_eq(&scanner->tags.contents[scanner->tags.size - 1], &tag)) {
+  bool matches_top = scanner->tags.size > 0 &&
+      tag_eq(&scanner->tags.contents[scanner->tags.size - 1], &tag);
+
+  if (matches_top) {
     tag_free(&scanner->tags.contents[scanner->tags.size - 1]);
     array_pop(&scanner->tags);
-    lexer->result_symbol = END_TAG_NAME;
+    lexer->result_symbol = has_colon ? JSP_END_TAG_NAME : END_TAG_NAME;
   } else {
-    lexer->result_symbol = ERRONEOUS_END_TAG_NAME;
+    lexer->result_symbol = has_colon ? ERRONEOUS_JSP_END_TAG_NAME : ERRONEOUS_END_TAG_NAME;
   }
   tag_free(&tag);
   return true;
@@ -590,10 +608,12 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
     break;
 
   default:
-    if ((valid_symbols[START_TAG_NAME] || valid_symbols[END_TAG_NAME]) &&
+    if ((valid_symbols[START_TAG_NAME] || valid_symbols[END_TAG_NAME] ||
+         valid_symbols[JSP_START_TAG_NAME] || valid_symbols[JSP_END_TAG_NAME]) &&
         !valid_symbols[RAW_TEXT]) {
-      return valid_symbols[START_TAG_NAME] ? scan_start_tag_name(scanner, lexer)
-                                           : scan_end_tag_name(scanner, lexer);
+      return (valid_symbols[START_TAG_NAME] || valid_symbols[JSP_START_TAG_NAME])
+                 ? scan_start_tag_name(scanner, lexer, valid_symbols)
+                 : scan_end_tag_name(scanner, lexer, valid_symbols);
     }
   }
 

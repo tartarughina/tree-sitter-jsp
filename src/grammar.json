@@ -49,6 +49,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "jsp_element"
+          },
+          {
+            "type": "SYMBOL",
             "name": "template_element"
           },
           {
@@ -111,6 +115,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "jsp_element"
+        },
+        {
+          "type": "SYMBOL",
           "name": "template_element"
         },
         {
@@ -124,6 +132,10 @@
         {
           "type": "SYMBOL",
           "name": "erroneous_end_tag"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "erroneous_jsp_end_tag"
         }
       ]
     },
@@ -162,6 +174,35 @@
         {
           "type": "SYMBOL",
           "name": "self_closing_tag"
+        }
+      ]
+    },
+    "jsp_element": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "jsp_start_tag"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_node"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "jsp_end_tag"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "jsp_self_closing_tag"
         }
       ]
     },
@@ -408,6 +449,103 @@
         {
           "type": "STRING",
           "value": "/>"
+        }
+      ]
+    },
+    "jsp_start_tag": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "<"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_jsp_start_tag_name"
+          },
+          "named": true,
+          "value": "jsp_tag_name"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ">"
+        }
+      ]
+    },
+    "jsp_self_closing_tag": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "<"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_jsp_start_tag_name"
+          },
+          "named": true,
+          "value": "jsp_tag_name"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "/>"
+        }
+      ]
+    },
+    "jsp_end_tag": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "</"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_jsp_end_tag_name"
+          },
+          "named": true,
+          "value": "jsp_tag_name"
+        },
+        {
+          "type": "STRING",
+          "value": ">"
+        }
+      ]
+    },
+    "erroneous_jsp_end_tag": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "</"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "erroneous_jsp_end_tag_name"
+        },
+        {
+          "type": "STRING",
+          "value": ">"
         }
       ]
     },
@@ -786,6 +924,18 @@
     {
       "type": "SYMBOL",
       "name": "erroneous_end_tag_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_jsp_start_tag_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_jsp_end_tag_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "erroneous_jsp_end_tag_name"
     },
     {
       "type": "STRING",

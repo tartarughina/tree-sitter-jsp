@@ -11,8 +11,9 @@
 
 ; HTML Elements
 (tag_name) @tag
-((tag_name) @keyword
- (#match? @keyword ":"))
+
+; JSP Custom Tags (taglib:method format)
+(jsp_tag_name) @tag.builtin
 
 (attribute_name) @attribute
 
