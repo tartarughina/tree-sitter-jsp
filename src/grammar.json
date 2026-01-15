@@ -460,13 +460,8 @@
           "value": "<"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_jsp_start_tag_name"
-          },
-          "named": true,
-          "value": "jsp_tag_name"
+          "type": "SYMBOL",
+          "name": "jsp_tag_name"
         },
         {
           "type": "REPEAT",
@@ -489,13 +484,8 @@
           "value": "<"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_jsp_start_tag_name"
-          },
-          "named": true,
-          "value": "jsp_tag_name"
+          "type": "SYMBOL",
+          "name": "jsp_tag_name"
         },
         {
           "type": "REPEAT",
@@ -518,13 +508,8 @@
           "value": "</"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_jsp_end_tag_name"
-          },
-          "named": true,
-          "value": "jsp_tag_name"
+          "type": "SYMBOL",
+          "name": "jsp_tag_name"
         },
         {
           "type": "STRING",
@@ -548,6 +533,31 @@
           "value": ">"
         }
       ]
+    },
+    "jsp_tag_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "jsp_tag_prefix"
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "jsp_tag_local_name"
+        }
+      ]
+    },
+    "jsp_tag_prefix": {
+      "type": "PATTERN",
+      "value": "[a-zA-Z][a-zA-Z0-9_-]*"
+    },
+    "jsp_tag_local_name": {
+      "type": "PATTERN",
+      "value": "[a-zA-Z][a-zA-Z0-9_-]*"
     },
     "end_tag": {
       "type": "SEQ",

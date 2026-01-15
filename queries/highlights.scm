@@ -13,7 +13,8 @@
 (tag_name) @tag
 
 ; JSP Custom Tags (taglib:method format)
-(jsp_tag_name) @tag.builtin
+(jsp_tag_prefix) @namespace
+(jsp_tag_local_name) @tag.builtin
 
 (attribute_name) @attribute
 
@@ -30,6 +31,7 @@
   ">"
   "</"
   "/>"
+  ":"
 ] @punctuation.delimiter
 
 ; Text content

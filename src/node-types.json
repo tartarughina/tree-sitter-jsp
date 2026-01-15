@@ -440,6 +440,35 @@
     }
   },
   {
+    "type": "jsp_tag_local_name",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "jsp_tag_name",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "jsp_tag_local_name",
+          "named": true
+        },
+        {
+          "type": "jsp_tag_prefix",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "jsp_tag_prefix",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "quoted_attribute_value",
     "named": true,
     "fields": {},
@@ -671,6 +700,10 @@
     "named": false
   },
   {
+    "type": ":",
+    "named": false
+  },
+  {
     "type": "<",
     "named": false
   },
@@ -719,10 +752,6 @@
     "type": "jsp_scriptlet",
     "named": true,
     "extra": true
-  },
-  {
-    "type": "jsp_tag_name",
-    "named": true
   },
   {
     "type": "raw_text",

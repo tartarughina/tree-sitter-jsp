@@ -38,6 +38,7 @@ enum TokenType {
 
 typedef struct {
   Array(Tag) tags;
+  bool pushed_tag_for_current_element;
 } Scanner;
 
 // Tag helper functions are now provided by tag_a.h
@@ -76,6 +77,7 @@ static Tag create_tag_from_name(const char *name) {
 static Scanner *scanner_new(void) {
   Scanner *scanner = ts_malloc(sizeof(Scanner));
   array_init(&scanner->tags);
+  scanner->pushed_tag_for_current_element = false;
   return scanner;
 }
 
@@ -458,15 +460,21 @@ static bool scan_start_tag_name(Scanner *scanner, TSLexer *lexer, const bool *va
     return false;
 
   Tag tag = create_tag_from_name(tag_name);
-  array_push(&scanner->tags, tag);
 
   if (has_colon) {
     if (valid_symbols[JSP_START_TAG_NAME]) {
+      // Don't push JSP tags - they're handled by grammar's jsp_element
+      tag_free(&tag);
+      scanner->pushed_tag_for_current_element = false;
       lexer->result_symbol = JSP_START_TAG_NAME;
       return true;
     }
+    tag_free(&tag);
     return false;
   }
+
+  array_push(&scanner->tags, tag);
+  scanner->pushed_tag_for_current_element = true;
 
   switch (tag.type) {
   case TEMPLATE:
@@ -510,11 +518,15 @@ static bool scan_self_closing_tag_delimiter(Scanner *scanner, TSLexer *lexer) {
   lexer->advance(lexer, false);
   if (lexer->lookahead == '>') {
     lexer->advance(lexer, false);
-    if (scanner->tags.size > 0) {
+    lexer->mark_end(lexer);
+    // Only pop if we pushed a tag for this element (HTML tags)
+    // JSP tags are handled by regex rules and don't push to the stack
+    if (scanner->pushed_tag_for_current_element && scanner->tags.size > 0) {
       tag_free(&scanner->tags.contents[scanner->tags.size - 1]);
       array_pop(&scanner->tags);
-      lexer->result_symbol = SELF_CLOSING_TAG_DELIMITER;
     }
+    scanner->pushed_tag_for_current_element = false;
+    lexer->result_symbol = SELF_CLOSING_TAG_DELIMITER;
     return true;
   }
   return false;
@@ -556,6 +568,8 @@ static bool scanner_scan(Scanner *scanner, TSLexer *lexer,
   case '<':
     lexer->mark_end(lexer);
     lexer->advance(lexer, false);
+    // Reset flag - new element starting
+    scanner->pushed_tag_for_current_element = false;
 
     if (lexer->lookahead == '!') {
       lexer->advance(lexer, false);

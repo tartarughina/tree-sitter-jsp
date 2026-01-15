@@ -148,21 +148,21 @@ module.exports = grammar({
 
     jsp_start_tag: $ => seq(
       "<",
-      alias($._jsp_start_tag_name, $.jsp_tag_name),
+      $.jsp_tag_name,
       repeat($.attribute),
       ">",
     ),
 
     jsp_self_closing_tag: $ => seq(
       "<",
-      alias($._jsp_start_tag_name, $.jsp_tag_name),
+      $.jsp_tag_name,
       repeat($.attribute),
       "/>",
     ),
 
     jsp_end_tag: $ => seq(
       "</",
-      alias($._jsp_end_tag_name, $.jsp_tag_name),
+      $.jsp_tag_name,
       ">",
     ),
 
@@ -171,6 +171,16 @@ module.exports = grammar({
       $.erroneous_jsp_end_tag_name,
       ">",
     ),
+
+    jsp_tag_name: $ => seq(
+      $.jsp_tag_prefix,
+      ":",
+      $.jsp_tag_local_name,
+    ),
+
+    jsp_tag_prefix: _ => /[a-zA-Z][a-zA-Z0-9_-]*/,
+
+    jsp_tag_local_name: _ => /[a-zA-Z][a-zA-Z0-9_-]*/,
 
     end_tag: $ => seq(
       "</",
