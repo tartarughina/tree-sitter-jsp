@@ -11,8 +11,10 @@
 
 ; HTML Elements
 (tag_name) @tag
-((tag_name) @keyword
- (#match? @keyword ":"))
+
+; JSP Custom Tags (taglib:method format)
+(jsp_tag_prefix) @namespace
+(jsp_tag_local_name) @tag.builtin
 
 (attribute_name) @attribute
 
@@ -29,6 +31,7 @@
   ">"
   "</"
   "/>"
+  ":"
 ] @punctuation.delimiter
 
 ; Text content

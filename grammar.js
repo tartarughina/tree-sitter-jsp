@@ -17,6 +17,9 @@ module.exports = grammar({
     $._style_start_tag_name,
     $._end_tag_name,
     $.erroneous_end_tag_name,
+    $._jsp_start_tag_name,
+    $._jsp_end_tag_name,
+    $.erroneous_jsp_end_tag_name,
     "/>",
     $._implicit_end_tag,
     $.raw_text,
@@ -45,6 +48,7 @@ module.exports = grammar({
         $.el_expression,
         $.deferred_el_expression,
         $.element,
+        $.jsp_element,
         $.template_element,
         $.script_element,
         $.style_element,
@@ -63,10 +67,12 @@ module.exports = grammar({
       $.text,
       $.interpolation,
       $.element,
+      $.jsp_element,
       $.template_element,
       $.script_element,
       $.style_element,
       $.erroneous_end_tag,
+      $.erroneous_jsp_end_tag,
     ),
 
     element: $ => choice(
@@ -76,6 +82,15 @@ module.exports = grammar({
         choice($.end_tag, $._implicit_end_tag),
       ),
       $.self_closing_tag,
+    ),
+
+    jsp_element: $ => choice(
+      seq(
+        $.jsp_start_tag,
+        repeat($._node),
+        $.jsp_end_tag,
+      ),
+      $.jsp_self_closing_tag,
     ),
 
     template_element: $ => seq(
@@ -130,6 +145,42 @@ module.exports = grammar({
       repeat($.attribute),
       "/>",
     ),
+
+    jsp_start_tag: $ => seq(
+      "<",
+      $.jsp_tag_name,
+      repeat($.attribute),
+      ">",
+    ),
+
+    jsp_self_closing_tag: $ => seq(
+      "<",
+      $.jsp_tag_name,
+      repeat($.attribute),
+      "/>",
+    ),
+
+    jsp_end_tag: $ => seq(
+      "</",
+      $.jsp_tag_name,
+      ">",
+    ),
+
+    erroneous_jsp_end_tag: $ => seq(
+      "</",
+      $.erroneous_jsp_end_tag_name,
+      ">",
+    ),
+
+    jsp_tag_name: $ => seq(
+      $.jsp_tag_prefix,
+      ":",
+      $.jsp_tag_local_name,
+    ),
+
+    jsp_tag_prefix: _ => /[a-zA-Z][a-zA-Z0-9_-]*/,
+
+    jsp_tag_local_name: _ => /[a-zA-Z][a-zA-Z0-9_-]*/,
 
     end_tag: $ => seq(
       "</",
