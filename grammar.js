@@ -219,7 +219,8 @@ module.exports = grammar({
 
     _attribute_content_single: $ => repeat1(
       choice(
-        alias(/[^'$#]+/, $.attribute_value),
+        alias(/([^'$#\\]|\\.)+/, $.attribute_value),
+        alias(/[$#]/, $.attribute_value),
         $.el_expression,
         $.deferred_el_expression,
       )
@@ -227,7 +228,8 @@ module.exports = grammar({
 
     _attribute_content_double: $ => repeat1(
       choice(
-        alias(/[^"$#]+/, $.attribute_value),
+        alias(/([^"$#\\]|\\.)+/, $.attribute_value),
+        alias(/[$#]/, $.attribute_value),
         $.el_expression,
         $.deferred_el_expression,
       )

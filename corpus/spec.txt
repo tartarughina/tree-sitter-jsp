@@ -616,3 +616,60 @@ JSP Constructs Between JSP Tags
       (jsp_tag_name
         (jsp_tag_prefix)
         (jsp_tag_local_name)))))
+
+================================================================================
+Escaped quotes in attribute values
+================================================================================
+
+<rr:messageFormat linkStart="<span class=\"a-declarative\">" linkEnd="</a></span>">
+  content
+</rr:messageFormat>
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_element
+    (jsp_start_tag
+      (jsp_tag_name
+        (jsp_tag_prefix)
+        (jsp_tag_local_name))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (text)
+    (jsp_end_tag
+      (jsp_tag_name
+        (jsp_tag_prefix)
+        (jsp_tag_local_name)))))
+
+================================================================================
+Lone hash and dollar in attribute values
+================================================================================
+
+<a:link url="#" data-value="$" combined="#anchor$param" />
+
+--------------------------------------------------------------------------------
+
+(component
+  (jsp_element
+    (jsp_self_closing_tag
+      (jsp_tag_name
+        (jsp_tag_prefix)
+        (jsp_tag_local_name))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))))
